@@ -25,7 +25,7 @@ Implementation review: fixed content-carrying expected stamps, failed automatic-
 - Real SSH between Mac and Linux; host key setup, server PATH and provider authentication need deployment verification.
 - Mobile UI and real chat provider call.
 - Visual interface capture: packaged QA daemon returned HTTP 404 for bundled web UI. No mock screenshot substituted.
-- Supplied icon packaging: original image bytes were not available as a local attachment path. No invented asset path or replacement image used.
+- Supplied icon: packaged from project-root `synchronise.png` in beta.2; validated PNG signature, 2048 by 2048 pixels.
 - Automated identical environment reproduction, Git history transfer, native provider-session resume and process fencing: not implemented.
 
 ## Publication policy

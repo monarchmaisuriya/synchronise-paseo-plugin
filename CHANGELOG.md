@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.2
+
+- Package the project-root Synchronise icon for local installs and registry display.
+- No synchronization behavior changes.
+
 ## 0.1.0-beta.1
 
 - Add bounded checkpointed two-way file synchronization through SSH.

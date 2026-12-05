@@ -1,6 +1,7 @@
 {
   "id": "synchronise",
   "name": "Synchronise",
+  "icon": "synchronise.png",
   "description": "Checkpointed two-way project synchronization over SSH, with previews and recovery copies.",
   "media": [],
   "requirements": {
