@@ -1,0 +1,9 @@
+{
+  "id": "synchronise",
+  "name": "Synchronise",
+  "description": "Checkpointed two-way project synchronization over SSH, with previews and recovery copies.",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.19.1"
+  }
+}
