@@ -1,0 +1,33 @@
+# Initial beta verification
+
+## Outcome
+
+Initial bounded file-sync beta, not completion of automatic environment or exact session migration. One project pair per controller. Both hosts must be quiet during sync. Real SSH/server, actual provider handoff, phone and visual UI checks remain unverified.
+
+## Executed checks
+
+- `npm run check`: PASS, worker build, strict TypeScript, 52 tests passed, 0 failed.
+- `npm audit --omit=dev --audit-level=moderate`: PASS, 0 runtime vulnerabilities. Full development tree reports 11 moderate findings in host-pinned React Native tooling; no forced upgrade applied.
+- `npm pack --dry-run --ignore-scripts`: PASS; entries, source modules and embedded standalone worker included, no preparation dependencies needed.
+- Isolated Paseo 0.19.1 plugin reload: PASS, status `running`, directory source. Temporary daemon home, loopback port 6779; live daemon untouched. QA daemon stopped afterward. Relay explicitly disabled in temporary configuration after its unexpected default was observed.
+- Worker integration: actual Node subprocess, synthetic canonical roots, no project dependencies; protocol mismatch refusal; private remote marker; binary copy; four changed 8 MiB files completed under the advertised request bound.
+- Service integration: real filesystem engine with injected transport, both directions, conflicts, lost response after remote apply, restart blocking, prior-baseline retention, malformed state, failed configuration persistence and endpoint identity change.
+- Mutation probes: conflict winner, stale-stamp bypass and oversized-history bypass each caused existing tests to fail; source restored byte-identically. Some other cases were added after implementation and were not individually observed red; do not claim universal red-before-green coverage.
+
+## Independent review
+
+Plan review: two blocking specification findings, two must-verify contracts and one note applied, not rechecked in a second plan round.
+
+Implementation review: fixed content-carrying expected stamps, failed automatic-setting persistence, containment edge cases, restoration invariants and directory-only resource bounds. Initial scope reduced to one pair per controller to prevent same-controller multi-alias overlap. Remote identity marker detects replacement of the selected tree, not physical-host identity or multiple-controller activity. Paseo and SSH destination equivalence requires explicit operator verification before workspace/chat actions.
+
+## Not executed
+
+- Real SSH between Mac and Linux; host key setup, server PATH and provider authentication need deployment verification.
+- Mobile UI and real chat provider call.
+- Visual interface capture: packaged QA daemon returned HTTP 404 for bundled web UI. No mock screenshot substituted.
+- Supplied icon packaging: original image bytes were not available as a local attachment path. No invented asset path or replacement image used.
+- Automated identical environment reproduction, Git history transfer, native provider-session resume and process fencing: not implemented.
+
+## Publication policy
+
+Publish as prerelease only. Submit official registry intake with these limitations. Registry approval and its review PR are controlled by upstream automation/review, not asserted by opening the submission. No live plugin installation or daemon config update is part of this release.
