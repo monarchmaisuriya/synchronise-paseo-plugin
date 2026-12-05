@@ -30,7 +30,7 @@ SSH target syntax is a hostname or `user@hostname`. Use your SSH configuration f
 ## Install
 
 ```bash
-paseo plugin install git:monarchmaisuriya/synchronise-paseo-plugin --ref v0.1.0-beta.2
+paseo plugin install git:monarchmaisuriya/synchronise-paseo-plugin --ref v0.1.0-beta.3
 ```
 
 Plugins are trusted, unsandboxed code. Server code can access the daemon machine's files, processes, credentials and network. Enable plugins only after reviewing the source and this data-access policy. The plugin does not enable itself or change daemon configuration.

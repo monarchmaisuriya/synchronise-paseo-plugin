@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.3
+
+- Derive handoff types from the host-provided plugin client API so clean Git installs do not need development dependencies.
+
 ## 0.1.0-beta.2
 
 - Package the project-root Synchronise icon for local installs and registry display.

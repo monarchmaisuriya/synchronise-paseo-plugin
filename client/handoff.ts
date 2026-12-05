@@ -1,4 +1,6 @@
-import type { PaseoAgentHandle } from "@getpaseo/client";
+import type { usePaseo } from "@getpaseo/plugin/client";
+
+type PaseoAgentHandle = ReturnType<ReturnType<typeof usePaseo>["agents"]["ref"]>;
 
 export async function readHandoff(agent: PaseoAgentHandle): Promise<string> {
   const messages: string[] = [];
