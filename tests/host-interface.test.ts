@@ -12,7 +12,7 @@ test("interface delegates semantic controls to public host components", async ()
   assert.match(source, /SettingsInput/);
   assert.match(source, /SettingsAction/);
   assert.match(source, /SettingsSwitch/);
-  assert.match(source, /SettingsSelect/);
+  assert.match(source, /<Modal title="Choose project"/);
   assert.doesNotMatch(source, /Keep a project within reach|Your project\. Two hosts|BETA · ONE PAIR|fontSize: 25|fontSize: 22/);
   assert.match(source, /maxWidth: 720/);
 });

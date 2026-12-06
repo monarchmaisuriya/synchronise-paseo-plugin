@@ -1,5 +1,13 @@
 # Initial beta verification
 
+## Beta.7 consolidated project picker
+
+- Final check: 103 tests and both TypeScript configurations pass. Fifteen host-interface interaction cases cover selection/close, name/path filtering, empty/error retry, stale selection and existing setup/recovery/handoff gates.
+- Healthy first step has Choose/Change project and Continue only. Search and results share one public host Modal. Routine refresh and unrelated details removed from first step. Retry remains inside empty/error picker.
+- Browser synthetic fixture exercised open, search and select, returning to chosen name/path with Continue enabled. Captures use approximate host modal/settings adapters; not installed-app/native accessibility proof.
+- Review found no correctness blocker; project-specific result action names address ambiguous Select buttons. Backend/controller/shared contract unchanged.
+
+
 ## Beta.6 host consistency
 
 - Final local verification: 98 tests, zero failures, application and preview TypeScript configurations pass. Ten host-control boundary interaction tests cover Back/Continue, retained values, refreshed project removal, search retention and boolean recovery/handoff gates. No duplicate React key warning in final run. Native keyboard behavior itself remains unverified.

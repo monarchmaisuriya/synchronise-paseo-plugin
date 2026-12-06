@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.7
+
+- Consolidate project search and selection in one host-owned modal picker.
+- Show the chosen project and path together; remove routine search/refresh rows from setup.
+- Keep retry/refresh only for empty/error recovery and give result actions project-specific names.
+
 ## 0.1.0-beta.6
 
 - Replace custom branded interface and controls with Paseo public settings components.
