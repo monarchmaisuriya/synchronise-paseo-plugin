@@ -20,11 +20,11 @@ const boundarySource = `
     if (!handler) throw new Error("Unexpected RPC: " + contract.name);
     return handler(input);
   };
-  const paseo = { agents: { ref: (id) => boundary.paseo.agents.ref(id) } };
+  const paseo = { agents: { ref: (id) => boundary.paseo.agents.ref(id) }, projects: { list: async () => ({ projects: [] }) } };
   export const usePaseo = () => paseo;
   export const getPaseoClient = (id) => boundary.remote(id);
   export const useQueryClient = () => ({ invalidateQueries: async ({ queryKey }) => { boundary.invalidated.push(queryKey); } });
-  export const useQuery = ({ queryKey }) => ({ data: [boundary.statuses[queryKey[1]]], isPending: false, isLoading: false, isError: false, error: null, ...boundary.query });
+  export const useQuery = ({ queryKey }) => queryKey[2] === "projects" ? ({ data: boundary.projects || [], isPending: false, isError: false, error: null, refetch: async () => {} }) : ({ data: [boundary.statuses[queryKey[1]]], isPending: false, isLoading: false, isSuccess: true, isError: false, error: null, ...boundary.query });
   export const SyncInterface = (props) => { boundary.props = props; return null; };
 `;
 const bundle = await build({
@@ -55,6 +55,7 @@ type Boundary = {
   invalidated: string[][];
   query?: { data?: PairStatus[]; isPending?: boolean; isLoading?: boolean };
   paseo?: unknown;
+  projects?: { id: string; name: string; root: string }[];
   remote: (id: string) => unknown;
 };
 
@@ -79,6 +80,20 @@ async function mount(t: TestContext, query?: Boundary["query"]) {
 }
 
 const empty: Preview = { toLocal: [], toRemote: [], conflicts: [] };
+
+test("save submits selected registered project identity and rejects arbitrary source", async (t) => {
+  const screen = await mount(t);
+  screen.boundary.projects = [{ id: "registered", name: "Storefront", root: "/projects/storefront" }];
+  await act(async () => { await screen.switchHost(); });
+  const calls: unknown[] = [];
+  screen.boundary.rpc["pairs.save"] = async (input) => { calls.push(input); };
+  const selected = { projectId: "registered", name: "Storefront", localRoot: "/projects/storefront", sshTarget: "devbox", remoteRoot: "/srv/app", destinationHostId: "" };
+  await act(async () => { screen.props.onSave(selected); });
+  assert.deepEqual(calls, [{ ...selected, autoSync: false }]);
+  await act(async () => { screen.props.onSave({ ...selected, localRoot: "/arbitrary" }); });
+  assert.equal(calls.length, 1);
+  assert.match(screen.props.error, /current existing project/);
+});
 
 test("paused initial query keeps the interface loading even when no fetch is running", async (t) => {
   const screen = await mount(t, { data: undefined, isPending: true, isLoading: false });

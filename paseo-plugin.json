@@ -3,7 +3,11 @@
   "name": "Synchronise",
   "icon": "synchronise.png",
   "description": "Checkpointed two-way project synchronization over SSH, with previews and recovery copies.",
-  "media": ["assets/screenshot-dashboard.png", "assets/screenshot-light.png"],
+  "media": [
+    "assets/screenshot-project-picker.png",
+    "assets/screenshot-dashboard.png",
+    "assets/screenshot-light.png"
+  ],
   "requirements": {
     "paseo": ">=0.19.1"
   }

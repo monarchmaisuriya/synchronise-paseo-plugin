@@ -6,7 +6,7 @@ Synchronise keeps one bounded project working tree on two trusted hosts. Preview
 
 The controller compares both directories with the last successful checkpoint. Changes on one side copy to the other. Conflicting edits stop the pair without choosing a winner. Overwritten or deleted files are retained in recovery folders. Optional catch-up checks every 60 seconds while the controller is running.
 
-Guided setup separates the local project, server connection and review. The dashboard shows endpoints, checkpoint status and changes grouped by direction and conflicts. Recovery, server continuation and connection details appear only when needed. Screenshots show the actual shared interface in a development web harness with synthetic project data, not a connected production project.
+Guided setup selects an existing registered Paseo project, then separates server connection and review. Project names and local paths cannot be entered manually; saving rechecks the selected host registry. Existing pairs are unchanged. The dashboard shows endpoints, checkpoint status and changes grouped by direction and conflicts. Recovery, server continuation and connection details appear only when needed. Screenshots show the actual shared interface in a development web harness with synthetic project data, not a connected production project.
 
 ## Setup
 

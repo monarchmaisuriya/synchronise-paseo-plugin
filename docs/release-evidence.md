@@ -1,5 +1,13 @@
 # Initial beta verification
 
+## Beta.5 project selection
+
+- `npm run check`: PASS, 87 tests and both TypeScript configurations.
+- Local project setup uses searchable registered projects only, no editable local source/name inputs. SDK project list shape verified in installed 0.19.1 declarations.
+- Actual registered save-handler tests verify fresh registry resolution before service writes, including removed projects and registry failure. Resolver covers changed name/root, legacy exact matching and whitespace names. Controller test verifies selected ID payload and arbitrary-root rejection.
+- Browser synthetic picker search and selection checked: Continue disabled before selection and enabled afterward. Capture assets/screenshot-project-picker.png uses actual shared interface with synthetic data, not a live registered project.
+- Existing pairs, engine behavior and server destination setup unchanged. Original real-server/native-phone limitations remain.
+
 ## Beta.4 interface verification
 
 - `npm run check`: PASS, worker build, application and browser-harness TypeScript configurations, 77 tests, 0 failures.

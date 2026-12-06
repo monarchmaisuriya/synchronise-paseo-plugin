@@ -11,7 +11,7 @@ export const pairSchema = z.object({
   autoSync: z.boolean().default(false),
 });
 export type Pair = z.infer<typeof pairSchema>;
-export const pairInput = pairSchema.omit({ id: true });
+export const pairInput = pairSchema.omit({ id: true }).extend({ name: z.string().min(1).max(100), projectId: z.string().min(1).optional() });
 export const verifyDestination = defineRpc({ name: "pairs.destination", input: z.object({ id: z.string().uuid() }), output: z.string().uuid() });
 export const statusSchema = z.object({
   pair: pairSchema,

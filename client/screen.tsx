@@ -23,6 +23,10 @@ function Controller(props: PluginScreenProps) {
   const queryKey = ["synchronise", props.host.id, "pairs"];
   const pairs = useQuery({ queryKey, queryFn: () => list({}), refetchInterval: 5000, retry: false });
   const status = pairs.data?.[0];
+  const projects = useQuery({ queryKey: ["synchronise", props.host.id, "projects"], queryFn: async () => {
+    const result = await paseo.projects.list();
+    return result.projects.map((entry) => ({ id: entry.projectId, name: entry.projectDisplayName, root: entry.projectRootPath }));
+  }, enabled: pairs.isSuccess && !status, retry: false, refetchInterval: 10000 });
   const [pending, setPending] = useState("");
   const active = useRef(false);
   const alive = useRef(true);
@@ -55,10 +59,15 @@ function Controller(props: PluginScreenProps) {
     return getPaseoClient(status.pair.destinationHostId);
   };
   return <SyncInterface key={status?.pair.id ?? "setup"} {...props} status={status} loading={pairs.isPending}
+    projects={projects.data ?? []} projectsLoading={projects.isPending} projectsError={projects.error?.message ?? ""} onRefreshProjects={() => { void projects.refetch(); }}
     loadError={pairs.error ? String(pairs.error.message) : ""} error={error} notice={notice} pending={pending}
     preview={changes?.checkpoint === checkpoint ? changes.value : null} navigationAvailable={Boolean(props.navigation)}
     onRetry={() => { void pairs.refetch(); }}
-    onSave={(form) => { void action("Creating project pair", async () => { await save({ ...form, autoSync: false }); return "Project paired. Preview both directories before your first sync."; }, true); }}
+    onSave={(form) => { void action("Creating project pair", async () => {
+      const selected = projects.data?.find((entry) => entry.id === form.projectId);
+      if (projects.isError || !selected || selected.root !== form.localRoot || selected.name !== form.name) throw new Error("Choose a current existing project. Refresh and select it again.");
+      await save({ ...form, autoSync: false }); return "Project paired. Preview both directories before your first sync.";
+    }, true); }}
     onPreview={() => { if (!status) return; void action("Reading changes", async () => { const value = await preview({ id: status.pair.id }); if (alive.current) setChanges({ value, checkpoint }); }); }}
     onSync={() => { if (!status || pairs.isError) return; void action("Synchronizing files", async () => { const result = await sync({ id: status.pair.id }); return `Checkpoint saved. ${result.toLocal.length} changes to this host, ${result.toRemote.length} to the server.`; }, true); }}
     onAutomatic={(enabled) => { if (!status || pairs.isError) return; void action("Updating catch-up", async () => { await automatic({ id: status.pair.id, enabled }); return enabled ? "Catch-up enabled. Keep both roots quiet while it runs." : "Catch-up disabled."; }); }}
