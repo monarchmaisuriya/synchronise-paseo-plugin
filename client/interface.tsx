@@ -1,12 +1,13 @@
 import { Children, Fragment, cloneElement, isValidElement, useState } from "react";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
-import { Loading, Modal, ScrollView, TextInput, SettingsSection, SettingsCard as HostSettingsCard, SettingsRow, SettingsInput, SettingsSwitch, SettingsAction } from "@getpaseo/plugin/client/ui";
+import { Icon, Loading, Modal, ScrollView, TextInput, SettingsSection, SettingsCard as HostSettingsCard, SettingsRow, SettingsSwitch, SettingsAction } from "@getpaseo/plugin/client/ui";
 import type { PluginScreenProps } from "@getpaseo/plugin/client";
 import type { Pair } from "../shared/contracts.ts";
 import { emptySetup, setupErrors, remoteDisabledReason, statusLabel } from "./view-state.ts";
 import type { Setup, Preview } from "./view-state.ts";
 import type { ExistingProject } from "../shared/projects.ts";
+import { ProjectResult } from "./project-result.tsx";
 
 function cardRows(children: ReactNode, prefix = "row"): ReactNode[] {
   return Children.toArray(children).flatMap((child, index) => {
@@ -142,17 +143,21 @@ export function SyncInterface(props: InterfaceProps) {
   </ScrollView>
     <Modal title="Choose project" open={pickerOpen} onOpenChange={setPickerOpen}>
       <Modal.Content>
-        <SettingsSection title="Projects on this host"><SettingsCard>
-          <SettingsInput key={pickerOpen ? "open-search" : "closed-search"} label="Search" initialValue={search} onChangeText={setSearch} placeholder="Project name or path" disabled={busy} />
-        </SettingsCard></SettingsSection>
-        {props.projectsLoading ? <SettingsCard><SettingsRow label="Loading projects..." /></SettingsCard> : props.projectsError ? <SettingsCard><SettingsAction label="Could not load projects" error={props.projectsError} actionLabel="Try again" onPress={props.onRefreshProjects} disabled={busy} /></SettingsCard> : props.projects.length === 0 ? <SettingsCard><SettingsAction label="No projects registered on this host" hint="Add a project in Paseo, then refresh. Manual paths are not supported" actionLabel="Refresh projects" onPress={props.onRefreshProjects} disabled={busy} /></SettingsCard> : filteredProjects.length === 0 ? <SettingsCard><SettingsRow label="No matching projects" hint="Try a different name or path" /></SettingsCard> : <SettingsCard>
-          {filteredProjects.map((project) => <SettingsAction key={project.id} label={project.name} hint={project.root} actionLabel={`${selectedProject?.id === project.id ? "Selected" : "Select"} ${project.name}${props.projects.filter((entry) => entry.name === project.name).length > 1 ? ` (${project.root})` : ""}`} disabled={busy || Boolean(props.projectsError) || selectedProject?.id === project.id} onPress={() => {
+        <View style={{ gap: 12 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, backgroundColor: c.surface1, borderWidth: 1, borderColor: c.border, borderRadius: 8 }}>
+            <Icon name="Search" size={16} color={c.foregroundMuted} />
+            <TextInput key={pickerOpen ? "open-search" : "closed-search"} accessibilityLabel="Search projects" placeholder="Search projects..." value={search} onChangeText={setSearch} autoFocus autoCapitalize="none" autoCorrect={false} editable={!busy}
+              placeholderTextColor={c.foregroundMuted} style={{ flex: 1, minWidth: 0, minHeight: layout.compact ? 44 : 36, paddingVertical: 8, color: c.foreground, fontSize: 14 }} />
+          </View>
+        {props.projectsLoading ? <SettingsRow label="Loading projects..." /> : props.projectsError ? <SettingsAction label="Could not load projects" error={props.projectsError} actionLabel="Try again" onPress={props.onRefreshProjects} disabled={busy} /> : props.projects.length === 0 ? <SettingsAction label="No projects registered on this host" hint="Add a project in Paseo, then refresh. Manual paths are not supported" actionLabel="Refresh projects" onPress={props.onRefreshProjects} disabled={busy} /> : filteredProjects.length === 0 ? <SettingsRow label="No matching projects" hint="Try a different name or path" /> : <View>
+          {filteredProjects.map((project) => <ProjectResult key={project.id} project={project} selected={selectedProject?.id === project.id} disabled={busy || Boolean(props.projectsError) || props.projectsLoading} theme={props.theme} onSelect={() => {
             const current = props.projects.find((entry) => entry.id === project.id && entry.name === project.name && entry.root === project.root);
             if (!current || busy || props.projectsError || props.projectsLoading) return;
             setForm((previous) => ({ ...previous, projectId: current.id, name: current.name, localRoot: current.root }));
             setPickerOpen(false);
           }} />)}
-        </SettingsCard>}
+        </View>}
+        </View>
       </Modal.Content>
     </Modal>
   </>;

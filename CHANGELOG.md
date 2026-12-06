@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.8
+
+- Make the project picker search a full-width field without a duplicate label or section.
+- Use single clickable project rows with name, path and a selected checkmark.
+- Remove repeated Select buttons; autofocus search and support keyboard row activation.
+
 ## 0.1.0-beta.7
 
 - Consolidate project search and selection in one host-owned modal picker.
