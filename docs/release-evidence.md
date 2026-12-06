@@ -1,5 +1,15 @@
 # Initial beta verification
 
+## Beta.6 host consistency
+
+- Final local verification: 98 tests, zero failures, application and preview TypeScript configurations pass. Ten host-control boundary interaction tests cover Back/Continue, retained values, refreshed project removal, search retention and boolean recovery/handoff gates. No duplicate React key warning in final run. Native keyboard behavior itself remains unverified.
+
+- Replaced bespoke hero, progress bars, buttons, radio list and checkbox styling with public Paseo settings sections, cards, rows, selects, switches, actions and loading. Content column is 720 pixels.
+- Technical inputs use the public host TextInput inside SettingsRow with explicit case/autocorrection safeguards. No private app import. Conditional fragments flatten before reaching host card so the host owns each row divider.
+- Actual plugin layout inspected in desktop dark/light and compact blocked fixtures; 390px root has no measured right overflow. Host-control preview adapters approximate Paseo components and are not installed-app screenshots. Captures refreshed to avoid showing the superseded interface.
+- Existing-project restriction and all sync/recovery/verification conditions preserved; controller/server/shared files unchanged.
+
+
 ## Beta.5 project selection
 
 - `npm run check`: PASS, 87 tests and both TypeScript configurations.

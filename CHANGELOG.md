@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.6
+
+- Replace custom branded interface and controls with Paseo public settings components.
+- Use a 720-pixel settings column, host-owned row dividers, selectors, switches and outline actions.
+- Remove duplicate title, slogan, beta badge and progress bars.
+- Preserve registered-project-only selection, input keyboard safeguards and sync/recovery gates.
+
 ## 0.1.0-beta.5
 
 - Choose local sources from existing registered Paseo projects only, with searchable names and paths.

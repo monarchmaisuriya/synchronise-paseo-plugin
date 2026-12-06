@@ -18,8 +18,7 @@ const base = { theme: { colors }, layout: { compact: false, platform: "web" }, l
 
 test("empty interface shows setup without paired dashboard or handoff fields", () => {
   const html = render(base);
-  assert.match(html, /Keep a project within reach/);
-  assert.match(html, /Choose an existing project/);
+  assert.match(html, /Select a project/);
   assert.match(html, /Storefront/);
   assert.doesNotMatch(html, /aria-label="Project name"|aria-label="Project directory on this host"/);
   assert.doesNotMatch(html, /Source agent ID|Synchronize now|Automatic catch-up/);
