@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.5
+
+- Choose local sources from existing registered Paseo projects only, with searchable names and paths.
+- Recheck selected project identity, name and directory on the server before saving.
+- Preserve existing pairs and destination setup.
+
 ## 0.1.0-beta.4
 
 - Replace the long setup page with guided pairing and a focused project dashboard.

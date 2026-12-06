@@ -6,11 +6,13 @@ import type { PluginScreenProps } from "@getpaseo/plugin/client";
 import type { Pair } from "../shared/contracts.ts";
 import { emptySetup, setupErrors, remoteDisabledReason, statusLabel } from "./view-state.ts";
 import type { Setup, Preview } from "./view-state.ts";
+import type { ExistingProject } from "../shared/projects.ts";
 
 export type PairStatus = { pair: Pair; state: "ready" | "syncing" | "blocked"; lastSync: string | null; error: string | null };
 export type InterfaceProps = Pick<PluginScreenProps, "theme" | "layout"> & {
   status?: PairStatus; loading: boolean; loadError: string; error: string; notice: string; pending: string;
   preview: Preview | null; navigationAvailable: boolean;
+  projects: ExistingProject[]; projectsLoading: boolean; projectsError: string; onRefreshProjects(): void;
   onRetry(): void; onSave(form: Setup): void; onPreview(): void; onSync(): void; onAutomatic(enabled: boolean): void;
   onRecover(): void; onOpen(verified: string): void; onHandoff(agentId: string, provider: string, verified: string): void;
 };
@@ -27,6 +29,10 @@ export function SyncInterface(props: InterfaceProps) {
   const [provider, setProvider] = useState("");
   const [focused, setFocused] = useState("");
   const [hovered, setHovered] = useState("");
+  const [search, setSearch] = useState("");
+  const selectedProject = props.projects.find((project) => project.id === form.projectId && project.root === form.localRoot && project.name === form.name);
+  const projectReady = Boolean(selectedProject) && !props.projectsLoading && !props.projectsError;
+  const filteredProjects = props.projects.filter((project) => `${project.name} ${project.root}`.toLowerCase().includes(search.trim().toLowerCase()));
   const busy = Boolean(pending) || status?.state === "syncing" || Boolean(props.loadError);
   const errors = setupErrors(form);
   const text = (content: ReactNode, muted = false) => <Text style={{ color: muted ? c.foregroundMuted : c.foreground, fontSize: 14, lineHeight: 22 }}>{content}</Text>;
@@ -58,6 +64,7 @@ export function SyncInterface(props: InterfaceProps) {
   const reason = status ? remoteDisabledReason({ state: status.state, lastSync: status.lastSync, hostId: status.pair.destinationHostId, verified, navigationAvailable: props.navigationAvailable }) : null;
   const handoffReason = status ? remoteDisabledReason({ state: status.state, lastSync: status.lastSync, hostId: status.pair.destinationHostId, verified, navigationAvailable: props.navigationAvailable, needsCheckpoint: false }) : null;
   const next = () => {
+    if (step === 0 && !projectReady) { setAttempted(true); return; }
     const keys: (keyof Setup)[] = step === 0 ? ["name", "localRoot"] : ["sshTarget", "remoteRoot"];
     setAttempted(true);
     if (keys.some((key) => errors[key])) return;
@@ -75,18 +82,31 @@ export function SyncInterface(props: InterfaceProps) {
         {props.error ? banner(props.error, true) : props.notice ? banner(props.notice) : null}
         {pending ? <View accessibilityLiveRegion="polite" style={{ flexDirection: "row", gap: 10, alignItems: "center" }}><ActivityIndicator size="small" color={c.accent} />{text(`${pending}… Keep both hosts reachable.`, true)}</View> : null}
         {!status ? <View style={{ maxWidth: 640, width: "100%", alignSelf: "center", gap: 24 }}>
-          {heading("Keep a project within reach", "Pair a directory on this host with an existing directory on your server. Only this project is synchronized.")}
+          {heading("Keep a project within reach", "Choose an existing Paseo project on this host, then pair it with a directory on your server.")}
           <View accessibilityLabel={`Setup step ${step + 1} of 3`} style={{ flexDirection: "row", gap: 6 }}>
             {["Project", "Server", "Review"].map((label, index) => <View key={label} style={{ flex: 1, gap: 8 }}><View style={{ height: 3, borderRadius: 2, backgroundColor: index <= step ? c.accent : c.border }} /><Text style={{ color: index === step ? c.foreground : c.foregroundMuted, fontWeight: index === step ? "600" : "400", fontSize: 13 }}>{label}</Text></View>)}
           </View>
           <View style={{ gap: 18 }}>
-            {step === 0 ? <>{field("name", "Project name", "Storefront")}{field("localRoot", "Project directory on this host", "/Users/me/projects/storefront", "Use an existing project directory, not your home folder.")}</> : step === 1 ? <>{field("sshTarget", "SSH destination", "developer@devbox", "Existing key-based SSH access is required. Use a config alias for custom ports.")}{field("remoteRoot", "Project directory on the server", "/home/developer/projects/storefront", "Create this directory first. The server needs Node 24 or later.")}{field("destinationHostId", "Paseo host ID (optional)", "srv_…", "Enables opening the server workspace. Find it in the destination host’s settings.")}</> : <>
+            {step === 0 ? <>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Text style={{ flex: 1, color: c.foreground, fontWeight: "600", fontSize: 15 }}>Choose an existing project</Text>{button("Refresh projects", props.onRefreshProjects, false, props.projectsLoading, "RefreshCw")}</View>
+              <TextInput accessibilityLabel="Search existing projects" placeholder="Search projects by name or path" placeholderTextColor={c.foregroundMuted} value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} style={{ minHeight: 46, padding: 12, borderWidth: 1, borderColor: c.border, borderRadius: 8, color: c.foreground, backgroundColor: c.surface0 }} />
+              {props.projectsLoading ? <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><ActivityIndicator size="small" color={c.accent} />{text("Loading existing Paseo projects…", true)}</View> : props.projectsError ? banner(`Could not load projects. ${props.projectsError}`, true) : props.projects.length === 0 ? text("No projects registered on this host. Add a project in Paseo, then refresh this list. Manual paths are not supported.", true) : filteredProjects.length === 0 ? text("No projects match your search.", true) : <ScrollView style={{ maxHeight: 340, borderWidth: 1, borderColor: c.border, borderRadius: 10 }}>
+                <View accessibilityRole="radiogroup" accessibilityLabel="Existing Paseo projects">{filteredProjects.map((project) => <Pressable key={project.id} accessibilityRole="radio" accessibilityLabel={`${project.name}, ${project.root}`} accessibilityState={{ checked: selectedProject?.id === project.id, disabled: busy }} disabled={busy} onPress={() => setForm((previous) => ({ ...previous, projectId: project.id, name: project.name, localRoot: project.root }))}
+                  style={{ padding: 14, minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: selectedProject?.id === project.id ? c.surface2 : c.surface1, borderBottomWidth: 1, borderColor: c.border }}>
+                  <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: selectedProject?.id === project.id ? c.accent : c.foregroundMuted, justifyContent: "center", alignItems: "center" }}>{selectedProject?.id === project.id ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.accent }} /> : null}</View>
+                  <View style={{ flex: 1, gap: 4 }}><Text style={{ color: c.foreground, fontWeight: "500", fontSize: 14 }}>{project.name}</Text><Text selectable style={{ color: c.foregroundMuted, fontSize: 13, lineHeight: 20 }}>{project.root}</Text></View>
+                </Pressable>)}</View>
+              </ScrollView>}
+              {attempted && !projectReady ? <Text accessibilityRole="alert" style={{ color: c.statusDanger }}>Select a project from the current list to continue.</Text> : null}
+              {text("The registered name and directory are used as-is. Selecting does not create a project or copy files. Synchronization limits still apply.", true)}
+            </> : step === 1 ? <>{field("sshTarget", "SSH destination", "developer@devbox", "Existing key-based SSH access is required. Use a config alias for custom ports.")}{field("remoteRoot", "Project directory on the server", "/home/developer/projects/storefront", "Create this directory first. The server needs Node 24 or later.")}{field("destinationHostId", "Paseo host ID (optional)", "srv_…", "Enables opening the server workspace. Find it in the destination host’s settings.")}</> : <>
               <View style={{ borderWidth: 1, borderColor: c.border, borderRadius: 10, padding: 18, gap: 12, backgroundColor: c.surface1 }}>{heading(form.name)}{text("This host", true)}<Text selectable style={{ color: c.foreground, fontSize: 14, lineHeight: 22 }}>{form.localRoot}</Text><Icon name="ArrowDownUp" size={18} color={c.foregroundMuted} />{text(form.sshTarget, true)}<Text selectable style={{ color: c.foreground, fontSize: 14, lineHeight: 22 }}>{form.remoteRoot}</Text></View>
               {text("Saving only creates the pair. It does not copy files or start automatic sync.", true)}
               {text("Before your first sync: stop writers on both hosts and keep an independent backup. Git internals, known credential filenames and generated dependencies are excluded. Setup and original chats are not migrated.", true)}
             </>}
           </View>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}><View>{step > 0 ? button("Back", () => { setAttempted(false); setStep(step - 1); }) : null}</View>{step < 2 ? button("Continue", next, true, false, "ArrowRight") : button("Create project pair", () => { setAttempted(true); if (!Object.keys(errors).length) props.onSave(form); }, true, false, "Link")}</View>
+          {step > 0 && !projectReady ? text("The selected project is no longer available or could not refresh. Go Back and select it again.", true) : null}
+          <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}><View>{step > 0 ? button("Back", () => { setAttempted(false); setStep(step - 1); }) : null}</View>{step < 2 ? button("Continue", next, true, !projectReady, "ArrowRight") : button("Create project pair", () => { setAttempted(true); if (projectReady && !Object.keys(errors).length) props.onSave(form); }, true, !projectReady, "Link")}</View>
           <View style={{ borderTopWidth: 1, borderColor: c.border, paddingTop: 18 }}>{text("Local-first by design. The server retains its copy; this host catches up when it reconnects. One project pair is supported in this beta.", true)}</View>
         </View> : <>
           <View style={{ gap: 20 }}>

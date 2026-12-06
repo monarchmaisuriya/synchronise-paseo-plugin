@@ -1,4 +1,4 @@
-export type Setup = { name: string; localRoot: string; sshTarget: string; remoteRoot: string; destinationHostId: string };
+export type Setup = { projectId?: string; name: string; localRoot: string; sshTarget: string; remoteRoot: string; destinationHostId: string };
 export const emptySetup: Setup = { name: "", localRoot: "", sshTarget: "", remoteRoot: "", destinationHostId: "" };
 export type Preview = { toLocal: string[]; toRemote: string[]; conflicts: string[] };
 

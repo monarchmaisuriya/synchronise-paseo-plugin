@@ -25,6 +25,7 @@ function Preview() {
   const [preview, setPreview] = useState<InterfaceProps["preview"]>(scenario === "empty" ? null : { toLocal: ["src/components/checkout-summary.tsx", "src/styles/checkout.css"], toRemote: ["package-lock.json", "README.md"], conflicts: scenario === "blocked" ? ["src/checkout.tsx"] : [] });
   const [notice, setNotice] = useState("");
   return <SyncInterface theme={{ colors }} layout={{ compact, platform: "web" }} status={status} loading={scenario === "loading"} loadError={scenario === "error" ? "Example host is offline." : ""} error="" notice={notice} pending="" preview={preview} navigationAvailable
+    projects={[{ id: "storefront", name: "Storefront", root: "/Users/developer/projects/storefront" }, { id: "docs", name: "Documentation", root: "/Users/developer/projects/documentation" }, { id: "api", name: "API service", root: "/Users/developer/projects/api-service" }]} projectsLoading={false} projectsError="" onRefreshProjects={() => setNotice("Project list refreshed.")}
     onRetry={() => setNotice("Status refreshed.")} onSave={(form) => { setStatus({ ...example, pair: { ...example.pair, ...form }, lastSync: null }); setPreview(null); }}
     onPreview={() => setPreview({ toLocal: ["src/checkout.tsx"], toRemote: ["README.md"], conflicts: [] })}
     onSync={() => { setPreview(null); setNotice("Checkpoint saved. 1 change to this host, 1 to the server."); }}
