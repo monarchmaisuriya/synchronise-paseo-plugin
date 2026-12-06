@@ -1,6 +1,37 @@
 import React from "react";
-import { ScrollView } from "react-native";
-export { ScrollView };
+import { ScrollView, View, Text, TextInput, Pressable, Switch, ActivityIndicator } from "react-native";
+import type { SettingsActionProps, SettingsInputProps, SettingsRowProps, SettingsSectionProps, SettingsSwitchProps, SettingsSelectProps } from "@getpaseo/plugin/client/ui";
+export { ScrollView, TextInput };
+const PreviewColors = React.createContext({ surface0: "#101216", surface1: "#181b21", surface2: "#242830", border: "#343a46", foreground: "#f0f2f5", foregroundMuted: "#a0a9b8", accent: "#b8cdfd", statusDanger: "#ff9ca8" });
+export const PreviewTheme = PreviewColors.Provider;
+export function SettingsSection({ title, children }: SettingsSectionProps) {
+  const c = React.useContext(PreviewColors);
+  return <View style={{ marginBottom: 24 }}><Text accessibilityRole="header" style={{ color: c.foregroundMuted, fontSize: 13, marginLeft: 4, marginBottom: 12 }}>{title}</Text>{children}</View>;
+}
+export function SettingsCard({ children }: { children: React.ReactNode }) {
+  const c = React.useContext(PreviewColors);
+  return <View style={{ borderWidth: 1, borderColor: c.border, backgroundColor: c.surface1, borderRadius: 8, overflow: "hidden" }}>{React.Children.toArray(children).map((child, index) => <View key={index} style={index ? { borderTopWidth: 1, borderColor: c.border } : undefined}>{child}</View>)}</View>;
+}
+export function SettingsRow({ label, hint, error, children }: SettingsRowProps) {
+  const c = React.useContext(PreviewColors);
+  return <View style={{ padding: 16, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 12 }}><View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160, marginRight: 12 }}><Text style={{ color: c.foreground, fontSize: 14 }}>{label}</Text>{hint ? <Text style={{ color: c.foregroundMuted, fontSize: 13, marginTop: 4, lineHeight: 20 }}>{hint}</Text> : null}{error ? <Text accessibilityRole="alert" style={{ color: c.statusDanger, fontSize: 13, marginTop: 4 }}>{error}</Text> : null}</View>{children ? <View style={{ flexShrink: 1, maxWidth: "100%" }}>{children}</View> : null}</View>;
+}
+export function SettingsAction({ actionLabel, onPress, disabled, ...row }: SettingsActionProps) {
+  const c = React.useContext(PreviewColors);
+  return <SettingsRow {...row}><Pressable accessibilityRole="button" accessibilityLabel={actionLabel} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => ({ height: 32, paddingHorizontal: 16, justifyContent: "center", borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.surface2 : "transparent", opacity: disabled ? 0.5 : 1 })}><Text style={{ color: c.foreground, fontSize: 14, fontWeight: "500" }}>{actionLabel}</Text></Pressable></SettingsRow>;
+}
+export function SettingsInput({ initialValue = "", onChangeText, placeholder, disabled, ...row }: SettingsInputProps) {
+  const c = React.useContext(PreviewColors);
+  return <SettingsRow {...row}><TextInput accessibilityLabel={row.label} defaultValue={initialValue} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={c.foregroundMuted} editable={!disabled} style={{ minWidth: 180, maxWidth: "100%", height: 32, borderWidth: 1, borderColor: c.border, borderRadius: 6, paddingHorizontal: 12, color: c.foreground, backgroundColor: c.surface0, fontSize: 14 }} /></SettingsRow>;
+}
+export function SettingsSwitch({ value, onValueChange, disabled, ...row }: SettingsSwitchProps) {
+  return <SettingsRow {...row}><Switch accessibilityLabel={row.label} value={value} onValueChange={onValueChange} disabled={disabled} /></SettingsRow>;
+}
+export function SettingsSelect<Value extends string>({ value, options, onValueChange, disabled, ...row }: SettingsSelectProps<Value>) {
+  const c = React.useContext(PreviewColors);
+  return <SettingsRow {...row}><select aria-label={row.label} value={value} disabled={disabled} onChange={(event) => onValueChange(event.target.value as Value)} style={{ maxWidth: "100%", height: 32, padding: "0 12px", color: c.foreground, background: c.surface0, border: `1px solid ${c.border}`, borderRadius: 999, fontSize: 14 }}>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></SettingsRow>;
+}
+export function Loading() { return <View accessibilityLabel="Loading" style={{ paddingVertical: 48 }}><ActivityIndicator /></View>; }
 export function Icon({ name, size = 18, color }: { name: string; size?: number; color?: string }) {
   const paths: Record<string, React.ReactNode> = {
     Check: <path d="m5 12 4 4L19 6" />,

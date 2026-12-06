@@ -30,18 +30,18 @@ SSH target syntax is a hostname or `user@hostname`. Use your SSH configuration f
 ## Install
 
 ```bash
-paseo plugin install git:monarchmaisuriya/synchronise-paseo-plugin --ref v0.1.0-beta.5
+paseo plugin install git:monarchmaisuriya/synchronise-paseo-plugin --ref v0.1.0-beta.6
 ```
 
 Plugins are trusted, unsandboxed code. Server code can access the daemon machine's files, processes, credentials and network. Enable plugins only after reviewing the source and this data-access policy. The plugin does not enable itself or change daemon configuration.
 
-Open **Synchronise** in the sidebar or Command Center. Guided setup walks through the local project, server connection and review. Search and select an existing Paseo project on the selected host. Its registered name and directory are read-only. No arbitrary local paths or new project names are accepted. Add missing projects in Paseo, then refresh. Saving rechecks the host registry and rejects removed or changed selections. Existing pairs are unchanged. Supply the SSH target, remote directory and optional destination Paseo server ID. Saving does not synchronize files. The paired dashboard replaces setup and shows both endpoints, checkpoint status and separate preview lists for changes toward each host and conflicts. Preview does not change project contents. Synchronize performs a new scan and may stop if files have changed since preview.
+Open **Synchronise** in the sidebar or Command Center. Setup uses Paseo’s native settings sections, rows, inputs, selectors, switches and actions. The app owns the screen title; no separate branded hero is rendered. Search and select an existing Paseo project on the selected host. Its registered name and directory are read-only. No arbitrary local paths or new project names are accepted. Add missing projects in Paseo, then refresh. Saving rechecks the host registry and rejects removed or changed selections. Existing pairs are unchanged. Supply the SSH target, remote directory and optional destination Paseo server ID. Saving does not synchronize files. The paired dashboard replaces setup and shows both endpoints, checkpoint status and separate preview lists for changes toward each host and conflicts. Preview does not change project contents. Synchronize performs a new scan and may stop if files have changed since preview.
 
 Recovery appears only when the pair is blocked and requires an explicit inspection acknowledgment. Expand **Continue on the server** for destination verification and new-chat handoff; **Connection details and limits** holds reference information. Leaving the screen does not cancel an in-flight request, but prevents the next client-coordinated handoff step from starting.
 
 ![Dashboard with synthetic example project](assets/screenshot-dashboard.png)
 
-Screenshot: actual shared React Native interface rendered through the development web harness with synthetic project data and host-boundary stubs. It is not an installed-app or real-server capture.
+Screenshot: actual plugin interface rendered through the development web harness with synthetic project data and approximations of host-owned settings components. It is not an installed-app or real-server capture.
 
 For phone access after the Mac turns off, connect the phone to the destination daemon before leaving. Opening a remote workspace through the Mac does not keep the Mac available.
 

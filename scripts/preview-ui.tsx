@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { SyncInterface } from "../client/interface.tsx";
 import type { InterfaceProps } from "../client/interface.tsx";
+import { PreviewTheme } from "./preview-host.tsx";
 
 const params = new URLSearchParams(location.search);
 const light = params.get("theme") === "light";
@@ -35,4 +36,4 @@ function Preview() {
 }
 document.body.style.margin = "0";
 document.body.style.background = colors.surface0;
-createRoot(document.getElementById("root")!).render(<Preview />);
+createRoot(document.getElementById("root")!).render(<PreviewTheme value={colors}><Preview /></PreviewTheme>);
