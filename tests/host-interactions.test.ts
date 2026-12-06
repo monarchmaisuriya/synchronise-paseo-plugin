@@ -26,8 +26,12 @@ const bundle = await build({
           import { Children, Fragment, createElement, isValidElement } from "react";
           export const Loading = "Loading", ScrollView = "ScrollView", TextInput = "TextInput";
           export const SettingsSection = "SettingsSection", SettingsRow = "SettingsRow";
-          export const SettingsInput = "SettingsInput", SettingsSelect = "SettingsSelect";
+          export const SettingsInput = "SettingsInput";
           export const SettingsSwitch = "SettingsSwitch", SettingsAction = "SettingsAction";
+          export function Modal({ open, children }) {
+            return open ? createElement("Modal", null, children) : null;
+          }
+          Modal.Content = "Modal.Content";
           export function SettingsCard({ children }) {
             if (Children.toArray(children).some((child) => isValidElement(child) && child.type === Fragment)) {
               throw new Error("Host SettingsCard needs direct rows, not fragments");
@@ -71,6 +75,9 @@ async function mount(t: TestContext, initial = props()) {
   const control = (type: string, label: string) => renderer.root.find((node) => node.type === type && (node.props.label === label || node.props.accessibilityLabel === label || node.props.actionLabel === label));
   return {
     control,
+    controls(type: string) {
+      return renderer.root.findAll((node) => node.type === type);
+    },
     async update(changes: Partial<InterfaceProps>) {
       current = { ...current, ...changes };
       await act(async () => { renderer.update(createElement(SyncInterface, current)); });
@@ -80,10 +87,13 @@ async function mount(t: TestContext, initial = props()) {
       assert.notEqual(node.props.disabled, true, `${label} must be enabled before pressing`);
       await act(async () => { node.props.onPress(); });
     },
-    async select(id: string) {
-      const node = control("SettingsSelect", "Project");
+    async select(name: string) {
+      const opener = renderer.root.find((node) => String(node.type) === "SettingsAction" && (node.props.actionLabel === "Choose project" || node.props.actionLabel === "Change project"));
+      assert.notEqual(opener.props.disabled, true, "Project chooser must be enabled");
+      await act(async () => { opener.props.onPress(); });
+      const node = renderer.root.find((node) => String(node.type) === "SettingsAction" && node.props.label === name && node.props.actionLabel.startsWith("Select "));
       assert.notEqual(node.props.disabled, true, "Project selection must be enabled");
-      await act(async () => { node.props.onValueChange(id); });
+      await act(async () => { node.props.onPress(); });
     },
     async text(label: string, value: string) {
       const node = control("TextInput", label);
@@ -103,7 +113,7 @@ test("technical setup text survives Continue and Back and reaches Create pair un
   const saved: Setup[] = [];
   const ui = await mount(t, props({ onSave: (form) => { saved.push(form); } }));
   assert.equal(ui.control("SettingsAction", "Continue").props.disabled, true, "An unselected project cannot continue");
-  await ui.select("project-storefront");
+  await ui.select("Storefront");
   await ui.press("Continue");
   assert.equal(ui.control("SettingsRow", "Project").props.hint, "Storefront\n/projects/Storefront");
   assert.equal(ui.control("TextInput", "SSH destination").props.autoCorrect, false);
@@ -126,46 +136,115 @@ test("technical setup text survives Continue and Back and reaches Create pair un
   assert.deepEqual(saved, [{ projectId: "project-storefront", name: "Storefront", localRoot: "/projects/Storefront", sshTarget: "Dev_User@Build-Box", remoteRoot: "/srv/Case Sensitive/App", destinationHostId: "srv_CaseSensitive" }]);
 });
 
-test("search changes keep the selected project available even when its text does not match", async (t) => {
+test("project selection closes the chooser and shows the selected name and path without main search or refresh", async (t) => {
   const ui = await mount(t);
-  await ui.select("project-storefront");
-  await act(async () => { ui.control("SettingsInput", "Search projects").props.onChangeText("  DOCS  "); });
-  assert.equal(ui.control("SettingsSelect", "Project").props.value, "project-storefront");
-  assert.deepEqual(ui.control("SettingsSelect", "Project").props.options, [
-    { value: "", label: "Select a project" },
-    { value: "project-storefront", label: "Storefront (/projects/Storefront)" },
-    { value: "project-docs", label: "Docs (/projects/docs)" },
-  ]);
-  await act(async () => { ui.control("SettingsInput", "Search projects").props.onChangeText("not-a-project"); });
-  assert.deepEqual(ui.control("SettingsSelect", "Project").props.options, [
-    { value: "", label: "Select a project" },
-    { value: "project-storefront", label: "Storefront (/projects/Storefront)" },
-  ]);
+  assert.equal(ui.controls("Modal").length, 0, "The chooser starts closed");
+  assert.equal(ui.controls("SettingsInput").length, 0, "Search is absent from the main setup screen");
+  assert.deepEqual(ui.controls("SettingsAction").map((node) => node.props.actionLabel), ["Choose project", "Continue"]);
+  await ui.select("Storefront");
+  assert.equal(ui.controls("Modal").length, 0, "Selecting a project closes the chooser");
+  assert.equal(ui.controls("SettingsInput").length, 0, "Closed chooser children must not remain rendered");
+  assert.equal(ui.control("SettingsAction", "Change project").props.label, "Storefront");
+  assert.equal(ui.control("SettingsAction", "Change project").props.hint, "/projects/Storefront");
+  assert.deepEqual(ui.controls("SettingsAction").map((node) => node.props.actionLabel), ["Change project", "Continue"]);
   assert.equal(ui.control("SettingsAction", "Continue").props.disabled, false);
-  await ui.press("Continue");
-  await ui.press("Back");
-  assert.equal(ui.control("SettingsInput", "Search projects").props.initialValue, "not-a-project");
-  assert.equal(ui.control("SettingsSelect", "Project").props.value, "project-storefront");
+});
+
+test("modal search filters project names and paths independently of the selected project", async (t) => {
+  const ui = await mount(t);
+  await ui.select("Storefront");
+  await ui.press("Change project");
+  assert.equal(ui.controls("Modal").length, 1);
+  await act(async () => { ui.control("SettingsInput", "Search").props.onChangeText("  DOCS  "); });
+  assert.deepEqual(ui.controls("SettingsAction").filter((node) => node.props.actionLabel.startsWith("Select ") || node.props.actionLabel.startsWith("Selected ")).map((node) => [node.props.label, node.props.hint]), [
+    ["Docs", "/projects/docs"],
+  ]);
+  assert.equal(ui.control("SettingsAction", "Change project").props.label, "Storefront");
+  assert.equal(ui.control("SettingsAction", "Continue").props.disabled, false);
+  await act(async () => { ui.control("SettingsInput", "Search").props.onChangeText("/PROJECTS/STORE"); });
+  assert.deepEqual(ui.controls("SettingsAction").filter((node) => node.props.actionLabel.startsWith("Select ") || node.props.actionLabel.startsWith("Selected ")).map((node) => [node.props.label, node.props.actionLabel]), [
+    ["Storefront", "Selected Storefront"],
+  ]);
+  assert.equal(ui.control("SettingsAction", "Selected Storefront").props.disabled, true);
+  await act(async () => { ui.control("SettingsInput", "Search").props.onChangeText("not-a-project"); });
+  assert.equal(ui.control("SettingsRow", "No matching projects").props.hint, "Try a different name or path");
+  assert.deepEqual(ui.controls("SettingsAction").map((node) => node.props.actionLabel), ["Change project", "Continue"]);
+  assert.equal(ui.control("SettingsAction", "Change project").props.label, "Storefront");
+  assert.equal(ui.control("SettingsAction", "Continue").props.disabled, false);
+});
+
+test("project chooser retries a project-list error and can select a refreshed project", async (t) => {
+  let refreshes = 0;
+  const ui = await mount(t, props({ projectsError: "Host offline", onRefreshProjects: () => { refreshes += 1; } }));
+  assert.equal(ui.controls("SettingsInput").length, 0);
+  assert.deepEqual(ui.controls("SettingsAction").map((node) => node.props.actionLabel), ["Choose project", "Continue"]);
+  assert.equal(ui.control("SettingsAction", "Continue").props.disabled, true);
+  await ui.press("Choose project");
+  assert.equal(ui.control("SettingsAction", "Try again").props.error, "Host offline");
+  await ui.press("Try again");
+  assert.equal(refreshes, 1);
+  await ui.update({ projectsError: "", projectsLoading: true });
+  assert.equal(ui.control("SettingsRow", "Loading projects...").props.label, "Loading projects...");
+  await ui.update({ projectsLoading: false, projects: [{ id: "project-storefront", name: "Storefront", root: "/projects/Storefront" }] });
+  await ui.press("Select Storefront");
+  assert.equal(ui.controls("Modal").length, 0);
+  assert.equal(ui.control("SettingsAction", "Change project").props.label, "Storefront");
+  assert.equal(ui.control("SettingsAction", "Continue").props.disabled, false);
+});
+
+test("empty project chooser refreshes and allows selection after a project is registered", async (t) => {
+  let refreshes = 0;
+  const ui = await mount(t, props({ projects: [], onRefreshProjects: () => { refreshes += 1; } }));
+  assert.equal(ui.control("SettingsAction", "Continue").props.disabled, true);
+  assert.deepEqual(ui.controls("SettingsAction").map((node) => node.props.actionLabel), ["Choose project", "Continue"]);
+  await ui.press("Choose project");
+  assert.equal(ui.control("SettingsAction", "Refresh projects").props.label, "No projects registered on this host");
+  await ui.press("Refresh projects");
+  assert.equal(refreshes, 1);
+  await ui.update({ projects: [{ id: "project-docs", name: "Docs", root: "/projects/docs" }] });
+  await ui.press("Select Docs");
+  assert.equal(ui.controls("Modal").length, 0);
+  assert.equal(ui.control("SettingsAction", "Change project").props.label, "Docs");
+  assert.equal(ui.control("SettingsAction", "Change project").props.hint, "/projects/docs");
+  assert.equal(ui.control("SettingsAction", "Continue").props.disabled, false);
+});
+
+test("stale project selection disables Continue on the main setup screen", async (t) => {
+  const ui = await mount(t);
+  await ui.select("Storefront");
+  await ui.update({ projects: [{ id: "project-storefront", name: "Storefront", root: "/projects/moved" }] });
+  assert.equal(ui.control("SettingsAction", "Continue").props.disabled, true);
+  assert.equal(ui.control("SettingsAction", "Choose project").props.label, "Select a project");
+  await ui.select("Storefront");
+  assert.equal(ui.control("SettingsAction", "Change project").props.hint, "/projects/moved");
+  assert.equal(ui.control("SettingsAction", "Continue").props.disabled, false);
+});
+
+test("healthy paired main screen has no project search or refresh action", async (t) => {
+  const ui = await mount(t, props({ status: status() }));
+  assert.equal(ui.controls("Modal").length, 0);
+  assert.equal(ui.controls("SettingsInput").length, 0);
+  assert.deepEqual(ui.controls("SettingsAction").map((node) => node.props.actionLabel), ["Preview", "Synchronize now"]);
 });
 
 test("refresh removing the selected project disables Continue on the connection step", async (t) => {
   const ui = await mount(t);
-  await ui.select("project-storefront");
+  await ui.select("Storefront");
   await ui.press("Continue");
   await ui.update({ projects: [{ id: "project-docs", name: "Docs", root: "/projects/docs" }] });
   assert.equal(ui.control("SettingsAction", "Continue").props.disabled, true);
   assert.equal(ui.control("SettingsRow", "Project unavailable").props.error, "Go back and select a current project. Refresh if needed.");
   await ui.press("Back");
-  assert.equal(ui.control("SettingsSelect", "Project").props.value, "");
+  assert.equal(ui.control("SettingsAction", "Choose project").props.label, "Select a project");
   assert.equal(ui.control("SettingsAction", "Continue").props.disabled, true);
-  await ui.select("project-docs");
+  await ui.select("Docs");
   assert.equal(ui.control("SettingsAction", "Continue").props.disabled, false);
 });
 
 test("refresh removing the selected project disables Create pair until a current project is selected", async (t) => {
   const saved: Setup[] = [];
   const ui = await mount(t, props({ onSave: (form) => { saved.push(form); } }));
-  await ui.select("project-storefront");
+  await ui.select("Storefront");
   await ui.press("Continue");
   await ui.text("SSH destination", "devbox");
   await ui.text("Host directory", "/srv/Storefront");

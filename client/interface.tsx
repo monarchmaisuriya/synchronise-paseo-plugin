@@ -1,7 +1,7 @@
 import { Children, Fragment, cloneElement, isValidElement, useState } from "react";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
-import { Loading, ScrollView, TextInput, SettingsSection, SettingsCard as HostSettingsCard, SettingsRow, SettingsInput, SettingsSelect, SettingsSwitch, SettingsAction } from "@getpaseo/plugin/client/ui";
+import { Loading, Modal, ScrollView, TextInput, SettingsSection, SettingsCard as HostSettingsCard, SettingsRow, SettingsInput, SettingsSwitch, SettingsAction } from "@getpaseo/plugin/client/ui";
 import type { PluginScreenProps } from "@getpaseo/plugin/client";
 import type { Pair } from "../shared/contracts.ts";
 import { emptySetup, setupErrors, remoteDisabledReason, statusLabel } from "./view-state.ts";
@@ -40,9 +40,10 @@ export function SyncInterface(props: InterfaceProps) {
   const [agentId, setAgentId] = useState("");
   const [provider, setProvider] = useState("");
   const [search, setSearch] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const selectedProject = props.projects.find((project) => project.id === form.projectId && project.root === form.localRoot && project.name === form.name);
   const projectReady = Boolean(selectedProject) && !props.projectsLoading && !props.projectsError;
-  const filteredProjects = props.projects.filter((project) => project.id === selectedProject?.id || `${project.name} ${project.root}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const filteredProjects = props.projects.filter((project) => `${project.name} ${project.root}`.toLowerCase().includes(search.trim().toLowerCase()));
   const busy = Boolean(pending) || status?.state === "syncing" || Boolean(props.loadError);
   const errors = setupErrors(form);
   const reason = status ? remoteDisabledReason({ state: status.state, lastSync: status.lastSync, hostId: status.pair.destinationHostId, verified, navigationAvailable: props.navigationAvailable }) : null;
@@ -62,7 +63,7 @@ export function SyncInterface(props: InterfaceProps) {
     {entries.length ? <ScrollView style={{ maxHeight: 192, maxWidth: "100%" }}><View style={{ gap: 8 }}>{entries.map((path) => <Text key={path} selectable style={{ color: c.foregroundMuted, fontSize: 13, lineHeight: 20 }}>{path}</Text>)}</View></ScrollView> : null}
   </SettingsRow>;
 
-  return <ScrollView style={{ flex: 1, backgroundColor: c.surface0 }} contentContainerStyle={{ padding: layout.compact ? 16 : 24, paddingBottom: 48, alignItems: "center" }}>
+  return <><ScrollView style={{ flex: 1, backgroundColor: c.surface0 }} contentContainerStyle={{ padding: layout.compact ? 16 : 24, paddingBottom: 48, alignItems: "center" }}>
     <View style={{ width: "100%", maxWidth: 720 }}>
       {props.loading && !status ? <Loading /> : props.loadError && !status ? <SettingsSection title="Connection"><SettingsCard><SettingsAction label="Could not load your project" hint={props.loadError} actionLabel="Try again" onPress={props.onRetry} disabled={Boolean(pending)} /></SettingsCard></SettingsSection> : <>
         {props.loadError && status ? <SettingsSection title="Connection"><SettingsCard><SettingsAction label="Actions are paused" hint={`Project status could not refresh. ${props.loadError}`} actionLabel="Try again" onPress={props.onRetry} disabled={Boolean(pending)} /></SettingsCard></SettingsSection> : null}
@@ -74,12 +75,8 @@ export function SyncInterface(props: InterfaceProps) {
           <SettingsSection title={step === 0 ? "Project" : step === 1 ? "Host connection" : "Review pair"}>
             <SettingsCard>
               {step === 0 ? <>
-                <SettingsInput label="Search projects" initialValue={search} onChangeText={setSearch} placeholder="Name or path" disabled={busy} />
-                {props.projectsLoading ? <SettingsRow label="Loading projects..." /> : props.projectsError ? <SettingsRow label="Could not load projects" error={props.projectsError} /> : props.projects.length === 0 ? <SettingsRow label="No projects registered on this host" hint="Add a project in Paseo, then refresh. Manual paths are not supported" /> : filteredProjects.length === 0 ? <SettingsRow label="No matching projects" hint="Try a different name or path" /> : <SettingsSelect
-                  label="Project" value={selectedProject?.id ?? ""} options={[{ value: "", label: "Select a project" }, ...filteredProjects.map((project) => ({ value: project.id, label: `${project.name} (${project.root})` }))]}
-                  onValueChange={(id) => { const project = props.projects.find((entry) => entry.id === id); setForm((previous) => ({ ...previous, projectId: project?.id, name: project?.name ?? "", localRoot: project?.root ?? "" })); }}
-                  disabled={busy || Boolean(props.projectsError)} hint={selectedProject?.root ?? "Choose an existing project on this host"} />}
-                <SettingsAction label="Project list" hint="Registered names and directories are used as-is" actionLabel="Refresh projects" onPress={props.onRefreshProjects} disabled={busy || props.projectsLoading} />
+                <SettingsAction label={selectedProject?.name ?? "Select a project"} hint={selectedProject?.root ?? "Choose an existing Paseo project on this host"} actionLabel={selectedProject ? "Change project" : "Choose project"} onPress={() => { setSearch(""); setPickerOpen(true); }} disabled={busy} />
+                {props.projectsError ? <SettingsRow label="Project list unavailable" error="Open the project picker to try again" /> : null}
               </> : step === 1 ? <>
                 <SettingsRow label="Project" hint={`${form.name}\n${form.localRoot}`} />
                 {field("sshTarget", "SSH destination", "developer@devbox", "Existing key-based access; use an SSH alias for custom ports")}
@@ -132,15 +129,31 @@ export function SyncInterface(props: InterfaceProps) {
             </> : null}
           </SettingsCard></SettingsSection>
         </>}
-        <SettingsSection title="Details"><SettingsCard>
+        {status || step > 0 ? <SettingsSection title="Details"><SettingsCard>
           <SettingsSwitch label="Connection details and limits" value={showDetails} onValueChange={setShowDetails} hint="One project pair per controller in this beta" />
           {showDetails ? <>
             {status ? <SettingsRow label="Paseo host" hint={status.pair.destinationHostId || "Not configured"} /> : null}
             <SettingsRow label="Synchronization limits" hint="5,000 files, 8 MiB per file and 32 MiB per snapshot. Symlinks and special files are rejected. Known credential filenames and generated dependencies are excluded; arbitrary secret content is not detected." />
             <SettingsRow label="Local-first copies" hint="The host retains its copy. This controller must reconnect for changes to return. Dependencies, credentials, processes and identical operating-system setup are not copied." />
           </> : null}
-        </SettingsCard></SettingsSection>
+        </SettingsCard></SettingsSection> : null}
       </>}
     </View>
-  </ScrollView>;
+  </ScrollView>
+    <Modal title="Choose project" open={pickerOpen} onOpenChange={setPickerOpen}>
+      <Modal.Content>
+        <SettingsSection title="Projects on this host"><SettingsCard>
+          <SettingsInput key={pickerOpen ? "open-search" : "closed-search"} label="Search" initialValue={search} onChangeText={setSearch} placeholder="Project name or path" disabled={busy} />
+        </SettingsCard></SettingsSection>
+        {props.projectsLoading ? <SettingsCard><SettingsRow label="Loading projects..." /></SettingsCard> : props.projectsError ? <SettingsCard><SettingsAction label="Could not load projects" error={props.projectsError} actionLabel="Try again" onPress={props.onRefreshProjects} disabled={busy} /></SettingsCard> : props.projects.length === 0 ? <SettingsCard><SettingsAction label="No projects registered on this host" hint="Add a project in Paseo, then refresh. Manual paths are not supported" actionLabel="Refresh projects" onPress={props.onRefreshProjects} disabled={busy} /></SettingsCard> : filteredProjects.length === 0 ? <SettingsCard><SettingsRow label="No matching projects" hint="Try a different name or path" /></SettingsCard> : <SettingsCard>
+          {filteredProjects.map((project) => <SettingsAction key={project.id} label={project.name} hint={project.root} actionLabel={`${selectedProject?.id === project.id ? "Selected" : "Select"} ${project.name}${props.projects.filter((entry) => entry.name === project.name).length > 1 ? ` (${project.root})` : ""}`} disabled={busy || Boolean(props.projectsError) || selectedProject?.id === project.id} onPress={() => {
+            const current = props.projects.find((entry) => entry.id === project.id && entry.name === project.name && entry.root === project.root);
+            if (!current || busy || props.projectsError || props.projectsLoading) return;
+            setForm((previous) => ({ ...previous, projectId: current.id, name: current.name, localRoot: current.root }));
+            setPickerOpen(false);
+          }} />)}
+        </SettingsCard>}
+      </Modal.Content>
+    </Modal>
+  </>;
 }

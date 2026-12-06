@@ -19,7 +19,8 @@ const base = { theme: { colors }, layout: { compact: false, platform: "web" }, l
 test("empty interface shows setup without paired dashboard or handoff fields", () => {
   const html = render(base);
   assert.match(html, /Select a project/);
-  assert.match(html, /Storefront/);
+  assert.match(html, /Choose project/);
+  assert.doesNotMatch(html, /Search projects|Refresh projects|Project list|Projects on this host/);
   assert.doesNotMatch(html, /aria-label="Project name"|aria-label="Project directory on this host"/);
   assert.doesNotMatch(html, /Source agent ID|Synchronize now|Automatic catch-up/);
 });
@@ -54,14 +55,13 @@ test("failed status refresh keeps context but disables mutations", () => {
 
 test("no registered projects offers refresh guidance without arbitrary path input", () => {
   const html = render({ ...base, projects: [] });
-  assert.match(html, /No projects registered on this host/);
-  assert.match(html, /Manual paths are not supported/);
+  assert.match(html, /Choose project/);
   assert.match(html, /aria-label="Continue"[^>]*aria-disabled="true"|aria-disabled="true"[^>]*aria-label="Continue"/);
   assert.doesNotMatch(html, /aria-label="Project name"|aria-label="Project directory on this host"/);
 });
 
 test("project-list failure disables selection completion", () => {
   const html = render({ ...base, projectsError: "Host offline" });
-  assert.match(html, /Could not load projects/);
+  assert.match(html, /Project list unavailable/);
   assert.match(html, /aria-label="Continue"[^>]*aria-disabled="true"|aria-disabled="true"[^>]*aria-label="Continue"/);
 });

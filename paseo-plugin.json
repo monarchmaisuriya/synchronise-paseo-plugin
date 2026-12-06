@@ -5,6 +5,7 @@
   "description": "Checkpointed two-way project synchronization over SSH, with previews and recovery copies.",
   "media": [
     "assets/screenshot-project-picker.png",
+    "assets/screenshot-project-search.png",
     "assets/screenshot-dashboard.png",
     "assets/screenshot-light.png"
   ],

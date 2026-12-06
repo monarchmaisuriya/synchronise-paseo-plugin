@@ -32,6 +32,21 @@ export function SettingsSelect<Value extends string>({ value, options, onValueCh
   return <SettingsRow {...row}><select aria-label={row.label} value={value} disabled={disabled} onChange={(event) => onValueChange(event.target.value as Value)} style={{ maxWidth: "100%", height: 32, padding: "0 12px", color: c.foreground, background: c.surface0, border: `1px solid ${c.border}`, borderRadius: 999, fontSize: 14 }}>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></SettingsRow>;
 }
 export function Loading() { return <View accessibilityLabel="Loading" style={{ paddingVertical: 48 }}><ActivityIndicator /></View>; }
+export const Modal = Object.assign(function PreviewModal({ title, open, onOpenChange, children }: { title: string; icon?: React.ReactNode; open: boolean; onOpenChange(open: boolean): void; children: React.ReactNode }) {
+  const c = React.useContext(PreviewColors);
+  React.useEffect(() => {
+    if (!open) return;
+    const key = (event: KeyboardEvent) => { if (event.key === "Escape") onOpenChange(false); };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [open, onOpenChange]);
+  if (!open) return null;
+  return <div role="dialog" aria-modal="true" aria-label={title} style={{ position: "fixed", inset: 0, background: "#0009", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 20 }}>
+    <div style={{ width: "100%", maxWidth: 560, maxHeight: "85vh", overflow: "auto", borderRadius: 12, background: c.surface0, color: c.foreground, border: `1px solid ${c.border}` }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 24px", borderBottom: `1px solid ${c.border}` }}><span style={{ fontSize: 14, fontWeight: 500 }}>{title}</span><button aria-label="Close project picker" onClick={() => onOpenChange(false)} style={{ color: c.foreground, background: "transparent", border: 0, padding: 8, cursor: "pointer" }}>Close</button></div>{children}
+    </div>
+  </div>;
+}, { Content: ({ children }: { children: React.ReactNode }) => <View style={{ padding: 24 }}>{children}</View> });
 export function Icon({ name, size = 18, color }: { name: string; size?: number; color?: string }) {
   const paths: Record<string, React.ReactNode> = {
     Check: <path d="m5 12 4 4L19 6" />,
