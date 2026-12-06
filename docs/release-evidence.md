@@ -1,5 +1,12 @@
 # Initial beta verification
 
+## Beta.8 minimal search and results
+
+- Fullwidth public host TextInput replaces split settings search row; redundant heading/card removed. Compact whole-row results replace repeated trailing Select buttons. Narrow custom result is required because public SDK has no general interactive list row; all host internals remain private.
+- 107 tests and both TypeScript configs pass. Actual row tests verify accessibility label, selected/disabled state, press wiring and check icon. Seventeen interface interactions preserve all source-selection and recovery/handoff checks.
+- Browser synthetic fixture confirmed autofocus, filtering and Tab/Enter whole-row selection; host modal/settings adapters remain approximate, not installed/native proof. Backend/controller/shared unchanged.
+
+
 ## Beta.7 consolidated project picker
 
 - Final check: 103 tests and both TypeScript configurations pass. Fifteen host-interface interaction cases cover selection/close, name/path filtering, empty/error retry, stale selection and existing setup/recovery/handoff gates.

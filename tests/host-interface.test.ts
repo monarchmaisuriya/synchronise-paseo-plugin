@@ -9,7 +9,8 @@ test("interface delegates semantic controls to public host components", async ()
   assert.match(source, /autoCapitalize="none" autoCorrect=\{false\}/);
   assert.match(source, /import \{ Text, View \} from "react-native"/);
   assert.match(source, /SettingsSection/);
-  assert.match(source, /SettingsInput/);
+  assert.match(source, /accessibilityLabel="Search projects"/);
+  assert.doesNotMatch(source, /<SettingsInput|Projects on this host|actionLabel=\{`\$\{selectedProject/);
   assert.match(source, /SettingsAction/);
   assert.match(source, /SettingsSwitch/);
   assert.match(source, /<Modal title="Choose project"/);

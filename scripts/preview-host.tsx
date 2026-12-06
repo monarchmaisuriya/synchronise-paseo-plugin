@@ -49,6 +49,8 @@ export const Modal = Object.assign(function PreviewModal({ title, open, onOpenCh
 }, { Content: ({ children }: { children: React.ReactNode }) => <View style={{ padding: 24 }}>{children}</View> });
 export function Icon({ name, size = 18, color }: { name: string; size?: number; color?: string }) {
   const paths: Record<string, React.ReactNode> = {
+    Search: <><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" /></>,
+    Folder: <path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />,
     Check: <path d="m5 12 4 4L19 6" />,
     ArrowRight: <><path d="M4 12h16m-6-6 6 6-6 6" /></>,
     ChevronDown: <path d="m6 9 6 6 6-6" />,
