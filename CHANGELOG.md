@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-beta.4
+
+- Replace the long setup page with guided pairing and a focused project dashboard.
+- Group previews by direction and conflicts; show status, checkpoints and named busy feedback.
+- Add contextual recovery inspection and progressive disclosure for server continuation and details.
+- Scope transient state to controller hosts, invalidate stale previews and suppress duplicate actions.
+- Keep setup hidden until query state is established; pause writes when status refresh fails.
+- Add actual-interface fixture rendering and controller verification without changing server sync rules.
+
 ## 0.1.0-beta.3
 
 - Derive handoff types from the host-provided plugin client API so clean Git installs do not need development dependencies.
