@@ -6,6 +6,8 @@ Synchronise keeps one bounded project working tree on two trusted hosts. Preview
 
 The controller compares both directories with the last successful checkpoint. Changes on one side copy to the other. Conflicting edits stop the pair without choosing a winner. Overwritten or deleted files are retained in recovery folders. Optional catch-up checks every 60 seconds while the controller is running.
 
+Guided setup separates the local project, server connection and review. The dashboard shows endpoints, checkpoint status and changes grouped by direction and conflicts. Recovery, server continuation and connection details appear only when needed. Screenshots show the actual shared interface in a development web harness with synthetic project data, not a connected production project.
+
 ## Setup
 
 Requires Paseo 0.19.1 or later, Node 24 or later on both machines, existing key-based SSH access, a trusted SSH host key, and two existing canonical project directories. Configure an SSH alias for custom ports. Provider authentication, Git checkout setup, dependencies and services must be prepared separately on the destination. No software is downloaded or installed at runtime.

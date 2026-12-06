@@ -1,5 +1,14 @@
 # Initial beta verification
 
+## Beta.4 interface verification
+
+- `npm run check`: PASS, worker build, application and browser-harness TypeScript configurations, 77 tests, 0 failures.
+- Controller tests bundle actual client controller with synthetic query/RPC/SDK boundaries. Verified duplicate suppression, failed-write invalidation, paused offline query, host-state isolation, first handoff order and unmount at all seven async handoff boundaries.
+- Actual shared native interface rendered through React Native Web development harness. Browser exercised required-field errors and Project → Server → Review → Dashboard. Dark/light desktop, dark compact and blocked states inspected. Compact root width 390 pixels, measured zero right overflow. Light fixture console: zero errors.
+- Screenshots in assets show this actual shared component with synthetic data and boundary stubs, not installed-app screenshots. Native phone and real server checks remain unverified.
+- React test renderer emits its upstream deprecation warning; it is development-only. No runtime dependency added to installed Git plugin.
+- Beta.3 managed Git installation previously verified status running and icon present. Beta.4 exact install result is checked during publication.
+
 ## Outcome
 
 Initial bounded file-sync beta, not completion of automatic environment or exact session migration. One project pair per controller. Both hosts must be quiet during sync. Real SSH/server, actual provider handoff, phone and visual UI checks remain unverified.
